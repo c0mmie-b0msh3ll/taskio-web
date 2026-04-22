@@ -49,16 +49,18 @@ export default function DocsChatWidget() {
 
   return (
     <>
-      <Tooltip title="Hỏi TaskIO Assistant" placement="left">
-        <Fab
-          color="primary"
-          sx={{ position: 'fixed', bottom: 24, right: 24, zIndex: 1300 }}
-          onClick={() => setOpen(true)}
-          aria-label="Open AI chat"
-        >
-          <ChatIcon />
-        </Fab>
-      </Tooltip>
+      {!open && (
+        <Tooltip title="Hỏi TaskIO Assistant" placement="left">
+          <Fab
+            color="primary"
+            sx={{ position: 'fixed', bottom: 24, right: 24, zIndex: 1300 }}
+            onClick={() => setOpen(true)}
+            aria-label="Open AI chat"
+          >
+            <ChatIcon />
+          </Fab>
+        </Tooltip>
+      )}
 
       <Drawer
         anchor="right"
