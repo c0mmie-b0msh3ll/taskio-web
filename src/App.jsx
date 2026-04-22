@@ -35,6 +35,7 @@ import UpdateBoardPage from './pages/Admin/Board/UpdateBoard.page'
 import SubscriptionPage from './pages/Admin/Subcription/Subcription.page'
 import UpdateSubscriptionPage from './pages/Admin/Subcription/UpdateSubcription.page'
 import CreateSubscriptionPage from './pages/Admin/Subcription/CrerateSubcription.page'
+import DocsChatWidget from '~/components/AI/DocsChatWidget'
 /**
  * Giải pháp Clean Code trong việc xác định các route nào cần đăng nhập tài khoản xong thì mới cho truy cập
  * Sử dụng <Outlet /> của react-router-dom để hiển thị các Child Route (xem cách sử dụng trong App() bên dưới)
@@ -56,6 +57,7 @@ function App() {
   const currentUser = useSelector(selectCurrentUser)
   
   return (
+    <>
     <Routes>
       <Route
         path="/"
@@ -162,6 +164,8 @@ function App() {
       <Route path="/404-not-found" element={<NotFound />} />
       <Route path="/landing-page" element={<LangdingPage />} />
     </Routes>
+    {currentUser && <DocsChatWidget />}
+    </>
   )
 }
 
