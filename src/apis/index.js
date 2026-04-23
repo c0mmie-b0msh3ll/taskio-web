@@ -103,6 +103,16 @@ export const createNewBoardsAPI = async (data) => {
   return response.data.metadata
 }
 
+export const aiGenerateBoardAPI = async (data) => {
+  const response = await authorizeAxiosInstance.post(
+    `${API_ROOT}/v1/boards/ai-generate`,
+    data
+  )
+
+  toast.success('AI board generated successfully!')
+  return response.data.metadata
+}
+
 export const updateCardDetailsAPI = async (cardId, updateData) => {
   const response = await authorizeAxiosInstance.put(
     `${API_ROOT}/v1/cards/${cardId}`,

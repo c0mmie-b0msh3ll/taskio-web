@@ -190,6 +190,29 @@ export const deleteAttachmentAPI = createAsyncThunk(
   }
 )
 
+// ========================== AI ASSIST ==========================
+export const generateAIAssistAPI = createAsyncThunk(
+  'notifications/generateAIAssistAPI',
+  async ({ boardId, cardId, userPrompt }) => {
+    const response = await authorizeAxiosInstance.post(
+      `${API_ROOT}/v1/cards/ai-assist/${boardId}/${cardId}`,
+      { userPrompt }
+    )
+    return response.data.metadata
+  }
+)
+
+export const applyAIAssistAPI = createAsyncThunk(
+  'notifications/applyAIAssistAPI',
+  async ({ boardId, cardId, payload }) => {
+    const response = await authorizeAxiosInstance.post(
+      `${API_ROOT}/v1/cards/ai-assist/${boardId}/${cardId}/apply`,
+      payload
+    )
+    return response.data.metadata
+  }
+)
+
 // ========================== LABEL ==========================
 export const updateCardLabelAPI = createAsyncThunk(
   'notifications/updateCardLabelAPI',
@@ -427,6 +450,26 @@ export const activeCardSlice = createSlice({
           log,
           ...(state.currentActiveCard.logs || [])
         ]
+      }
+    })
+
+    // ========================== AI ASSIST ==========================
+    builder.addCase(applyAIAssistAPI.fulfilled, (state, action) => {
+      if (!state.currentActiveCard) return
+      const { card, tasks } = action.payload
+
+      state.currentActiveCard.cardDetail = card
+
+      if (tasks && tasks.length > 0) {
+        const parentTaskId = tasks[0].parentTaskId
+        const parentTask = {
+          _id: parentTaskId,
+          cardId: card._id,
+          content: 'AI Generated Tasks',
+          parentTaskId: null,
+          childTasks: tasks
+        }
+        state.currentActiveCard.checklists.push(parentTask)
       }
     })
 

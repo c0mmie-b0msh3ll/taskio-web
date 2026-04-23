@@ -1,3 +1,4 @@
+import { useRef, useEffect } from 'react'
 import AttachmentOutlinedIcon from '@mui/icons-material/AttachmentOutlined'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -5,6 +6,7 @@ import CardDatesPopover from './CardDatesPopover'
 import CardChecklistPopover from './CardChecklistPopover'
 import CardMemberPopover from './CardMemberPopover'
 import CardLabelPopover from './CardLabelPopover'
+import CardAIAssistPopover from './CardAIAssistPopover'
 
 const cardDetailActionButtonSx = {
   textTransform: 'none',
@@ -30,7 +32,7 @@ const cardDetailActionButtonSx = {
   }
 }
 
-function CardDetailActionButton({ data, handler }) {
+function CardDetailActionButton({ data, handler, activeCard }) {
   const { dates, memberIds, labelIds } = data
   const {
     handleUpdateCardDates,
@@ -38,8 +40,15 @@ function CardDetailActionButton({ data, handler }) {
     handleAssignMemberToCard,
     handleRemoveMemberFromCard,
     handleUploadFiles,
-    handleUpdateCardLabel
+    handleUpdateCardLabel,
+    handleGenerateAIAssist,
+    handleApplyAIAssist
   } = handler
+
+  const activeCardRef = useRef(activeCard)
+  useEffect(() => {
+    activeCardRef.current = activeCard
+  }, [activeCard])
 
   return (
     <Box
@@ -77,6 +86,11 @@ function CardDetailActionButton({ data, handler }) {
         Attachment
         <input hidden type="file" multiple onChange={handleUploadFiles} />
       </Button>
+
+      <CardAIAssistPopover
+        handleGenerate={(userPrompt) => handleGenerateAIAssist(activeCardRef.current, userPrompt)}
+        handleApply={(payload) => handleApplyAIAssist(payload, activeCardRef.current)}
+      />
     </Box>
   )
 }

@@ -1,6 +1,7 @@
 import { useDispatch, useSelector } from 'react-redux'
 import {
   addCardCommentAPI,
+  applyAIAssistAPI,
   archiveCardAPI,
   assignMemberToCardAPI,
   clearAndHideCurrentActiveCard,
@@ -9,6 +10,7 @@ import {
   deleteCardAPI,
   deleteCardCommentAPI,
   deleteCheckListAPI,
+  generateAIAssistAPI,
   joinCardAPI,
   leaveCardAPI,
   removeMemberFromCardAPI,
@@ -339,6 +341,33 @@ const useCardDetail = () => {
       throw new Error()
     }
   }
+  // ============================= AI Assist =============================
+  const handleGenerateAIAssist = async (card, userPrompt) => {
+    const c = card || activeCard
+    if (!c?._id || !c?.boardId) return null
+    const result = await dispatch(
+      generateAIAssistAPI({
+        boardId: c.boardId,
+        cardId: c._id,
+        userPrompt
+      })
+    ).unwrap()
+    return result
+  }
+
+  const handleApplyAIAssist = async (payload, card) => {
+    const c = card || activeCard
+    if (!c?._id || !c?.boardId) return
+    const result = await dispatch(
+      applyAIAssistAPI({
+        boardId: c.boardId,
+        cardId: c._id,
+        payload
+      })
+    ).unwrap()
+    dispatch(updateCardInBoard(pick(result.card, CARD_FIELDS)))
+  }
+
   // ============================= Labels =============================
   const handleUpdateCardLabel = async (data) => {
     try {
@@ -401,7 +430,9 @@ const useCardDetail = () => {
         handleAssignMemberToCard,
         handleRemoveMemberFromCard,
         handleUploadFiles,
-        handleUpdateCardLabel
+        handleUpdateCardLabel,
+        handleGenerateAIAssist,
+        handleApplyAIAssist
       },
       checklists: {
         handleCreateTask,
