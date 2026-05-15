@@ -8,6 +8,13 @@ export const fetchBoardOverviewAPI = async (searchPath) => {
   return response.data.metadata
 }
 
+export const fetchBackgroundAPI = async () => {
+  const response = await authorizeAxiosInstance.get(
+    `${API_ROOT}/v1/boards/backgrounds`
+  )
+  return response.data.metadata
+}
+
 export const fetchBoardByWorkspaceIdAPI = async ({ workspaceId }) => {
   const response = await authorizeAxiosInstance.get(
     `${API_ROOT}/v1/boards/workspace/${workspaceId}`

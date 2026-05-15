@@ -14,10 +14,7 @@ import { useBoardInfo } from '~/hooks/boardInfo.hook'
 import { Alert } from '@mui/material'
 import Typography from '@mui/material/Typography'
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz'
-import {
-  backgroundBoardList,
-  imagesBackground
-} from '~/constant/backgroundBoard'
+import { backgroundBoardList } from '~/constant/backgroundBoard'
 import PopoverBoardColor from '~/components/Board/PopoverBoardColor'
 import { useState } from 'react'
 import CheckIcon from '@mui/icons-material/Check'
@@ -35,7 +32,8 @@ function TabInfo() {
     setValue,
     setSelectedBackground,
     selectedBackground,
-    board
+    board,
+    backgrounds
   } = useBoardInfo()
 
   const visibilityAlertConfig = {
@@ -71,7 +69,7 @@ function TabInfo() {
     setSelectedBackground(nextSelectedBackground)
     setValue('cover', {
       type: coverType,
-      value: coverType === 'image' ? item.src : item.key
+      value: coverType === 'image' ? item.image : item._id
     })
     handleCloseBackgroundPopover()
   }
@@ -79,8 +77,8 @@ function TabInfo() {
   const currentCoverType = selectedBackground?.type || board?.cover?.type
   const currentCoverValue = selectedBackground?.type
     ? selectedBackground.type === 'image'
-      ? selectedBackground.src
-      : selectedBackground.key
+      ? selectedBackground.image
+      : selectedBackground._id
     : board?.cover?.value
 
   return (
@@ -171,7 +169,7 @@ function TabInfo() {
             <Box
               component="img"
               src={
-                selectedBackground?.src ||
+                selectedBackground?.image ||
                 board?.cover?.value ||
                 'https://images.unsplash.com/photo-1742156345582-b857d994c84e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1200'
               }
@@ -223,9 +221,10 @@ function TabInfo() {
                 gap: 1
               }}
             >
-              {imagesBackground.slice(0, 6).map((item) => {
+              {backgrounds.slice(0, 6).map((item) => {
                 const isSelected =
-                  currentCoverType === 'image' && currentCoverValue === item.src
+                  currentCoverType === 'image' &&
+                  currentCoverValue === item.image
 
                 return (
                   <Box
@@ -241,8 +240,8 @@ function TabInfo() {
                   >
                     <Box
                       component="img"
-                      src={item.src}
-                      alt={item.key}
+                      src={item.image}
+                      alt={item._id}
                       sx={{
                         width: '100%',
                         height: '100%',
@@ -373,6 +372,7 @@ function TabInfo() {
             anchorEl={anchorEl}
             selectedBackground={selectedBackground}
             openBackgroundPopover={openBackgroundPopover}
+            imagesBackground={backgrounds}
           />
         </Box>
 

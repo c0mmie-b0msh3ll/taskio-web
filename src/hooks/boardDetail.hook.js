@@ -7,10 +7,11 @@ import {
   fetchBoardDetailsAPI,
   updateCurrentActiveBoard
 } from '~/redux/activeBoard/activeBoardSlice'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cloneDeep } from 'lodash'
 import { useParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
+import { initSocket } from '~/socket/socket'
 
 const useBoardDetail = () => {
   const dispatch = useDispatch()
@@ -28,6 +29,7 @@ const useBoardDetail = () => {
   const [popoverView, setPopoverView] = useState(null)
   const [action, setAction] = useState(null)
   const [selectedLabel, setSelectedLabel] = useState(null)
+  const boardRef = useRef(null)
 
   const handleOpenMoreOption = (event) => {
     setAnchorEl(event.currentTarget)
@@ -84,7 +86,169 @@ const useBoardDetail = () => {
   }
 
   useEffect(() => {
+    boardRef.current = board
+  }, [board])
+
+  useEffect(() => {
+    if (!boardId) return
+
     dispatch(fetchBoardDetailsAPI(boardId))
+
+    const socket = initSocket()
+
+    const joinBoard = () => socket.emit('board:join', { boardId })
+
+    // join ngay nếu đang connected
+    if (socket.connected) joinBoard()
+
+    // reconnect xong sẽ join lại
+    socket.on('connect', joinBoard)
+
+    // ================ BOARD ================
+    const handleBoardUpdated = ({ board: updatedBoard }) => {
+      const currentBoard = boardRef.current
+      if (!currentBoard || !updatedBoard) return
+
+      const nextBoard = {
+        ...currentBoard,
+        ...updatedBoard
+      }
+
+      if (updatedBoard.columnOrderIds?.length) {
+        nextBoard.columns = [...currentBoard.columns].sort((a, b) => {
+          return (
+            updatedBoard.columnOrderIds.indexOf(a._id) -
+            updatedBoard.columnOrderIds.indexOf(b._id)
+          )
+        })
+      }
+
+      boardRef.current = nextBoard
+      dispatch(updateCurrentActiveBoard(nextBoard))
+    }
+
+    // ================ COLUMN ================
+    const handleColumnCreated = ({ column: createdColumn }) => {
+      const currentBoard = boardRef.current
+      if (!currentBoard) return
+
+      const nextBoard = {
+        ...currentBoard,
+        columnOrderIds: [...currentBoard.columnOrderIds, createdColumn._id],
+        columns: [...currentBoard.columns, createdColumn]
+      }
+
+      boardRef.current = nextBoard
+      dispatch(updateCurrentActiveBoard(nextBoard))
+    }
+
+    const handleColumnUpdated = ({ column: updatedColumn }) => {
+      const currentBoard = boardRef.current
+      if (!currentBoard) return
+
+      const nextBoard = {
+        ...currentBoard,
+        columns: currentBoard.columns.map((col) =>
+          col._id === updatedColumn._id ? { ...col, ...updatedColumn } : col
+        )
+      }
+
+      boardRef.current = nextBoard
+      dispatch(updateCurrentActiveBoard(nextBoard))
+    }
+
+    const handleColumnArchived = ({ column: archivedColumn }) => {
+      const currentBoard = boardRef.current
+      if (!currentBoard) return
+
+      const nextBoard = {
+        ...currentBoard,
+        columns: currentBoard.columns.filter(
+          (col) => col._id !== archivedColumn._id
+        )
+      }
+
+      boardRef.current = nextBoard
+      dispatch(updateCurrentActiveBoard(nextBoard))
+    }
+
+    const handleColumnRestored = ({ column: restoredColumn }) => {
+      const currentBoard = boardRef.current
+      if (!currentBoard) return
+
+      const nextBoard = {
+        ...currentBoard,
+        columns: [...currentBoard.columns, restoredColumn]
+      }
+
+      boardRef.current = nextBoard
+      dispatch(updateCurrentActiveBoard(nextBoard))
+    }
+
+    // ================ CARD ================
+    const handleCardCreated = ({ card: createdCard }) => {
+      const currentBoard = boardRef.current
+      if (!currentBoard) return
+
+      const nextBoard = {
+        ...currentBoard,
+        columns: currentBoard.columns.map((column) => {
+          if (column._id !== createdCard.columnId) return column
+
+          return {
+            ...column,
+            cards: [...column.cards, createdCard]
+          }
+        })
+      }
+
+      boardRef.current = nextBoard
+      dispatch(updateCurrentActiveBoard(nextBoard))
+    }
+
+    const handleCardUpdated = ({ card: updatedCard }) => {
+      const currentBoard = boardRef.current
+      if (!currentBoard) return
+
+      const { description, ...cardWithoutDescription } = updatedCard
+
+      const nextBoard = {
+        ...currentBoard,
+        columns: currentBoard.columns.map((column) => {
+          if (column._id !== updatedCard.columnId) return column
+
+          return {
+            ...column,
+            cards: column.cards.map((card) =>
+              card._id === updatedCard._id
+                ? { ...card, ...cardWithoutDescription }
+                : card
+            )
+          }
+        })
+      }
+
+      boardRef.current = nextBoard
+      dispatch(updateCurrentActiveBoard(nextBoard))
+    }
+
+    socket.on('board:updated', handleBoardUpdated)
+    socket.on('card:updated', handleCardUpdated)
+    socket.on('card:created', handleCardCreated)
+    socket.on('column:created', handleColumnCreated)
+    socket.on('column:updated', handleColumnUpdated)
+    socket.on('column:archived', handleColumnArchived)
+    socket.on('column:restored', handleColumnRestored)
+
+    return () => {
+      socket.off('board:updated', handleBoardUpdated)
+      socket.off('card:updated', handleCardUpdated)
+      socket.off('card:created', handleCardCreated)
+      socket.off('column:created', handleColumnCreated)
+      socket.off('column:updated', handleColumnUpdated)
+      socket.off('column:archived', handleColumnArchived)
+      socket.off('column:restored', handleColumnRestored)
+    }
   }, [dispatch, boardId])
 
   const moveColumns = (dndOrderedColumns) => {

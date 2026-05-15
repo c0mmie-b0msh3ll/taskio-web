@@ -19,14 +19,20 @@ export const updateBlockBackgroundAPI = async ({ backgroundId }) => {
   return response.data.metadata
 }
 
-// export const updateAdminUserApi = async ({ userId, userData }) => {
-//   const response = await authorizeAxiosInstance.put(`${API_ROOT}/v1/admin/users/${userId}`, userData)
-//   toast.success('User updated successfully!')
-//   return response.data.metadata
-// }
+export const updateAdminBackgroundAPI = async ({ _id , backgroundData }) => {
+  const response = await authorizeAxiosInstance.post(`${API_ROOT}/v1/admin/backgrounds/update/${_id}`, backgroundData)
+  toast.success('Admin background updated successfully!')
+  return response.data.metadata
+}
 
 export const createAdminBackgroundAPI = async ({ backgroundData }) => {
   const response = await authorizeAxiosInstance.post(`${API_ROOT}/v1/admin/backgrounds`, backgroundData)
   toast.success('Admin background created successfully!')
+  return response.data.metadata
+}
+
+export const deleteAdminBackgroundAPI = async ({ _id }) => {
+  const response = await authorizeAxiosInstance.delete(`${API_ROOT}/v1/admin/backgrounds/delete/${_id}`)
+  toast.success('Admin background deleted successfully!')
   return response.data.metadata
 }

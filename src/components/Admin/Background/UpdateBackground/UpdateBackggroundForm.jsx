@@ -14,6 +14,8 @@ import { Controller, useForm } from 'react-hook-form'
 import { styled } from '@mui/material/styles'
 import CloudUploadIcon from '@mui/icons-material/CloudUpload'
 import FieldErrorAlert from '~/components/Form/FieldErrorAlert'
+import { updateAdminBackgroundAPI } from '~/apis/adminBackground.api'
+import { useParams } from 'react-router-dom'
 
 const inputSx = {
   '& .MuiInputLabel-root': {
@@ -81,6 +83,7 @@ const VisuallyHiddenInput = styled('input')({
 
 export default function UpdateBackgroundForm({ initialData }) {
   const [fileName, setFileName] = useState('')
+  const [selectedFile, setSelectedFile] = useState(null)
 
   const {
     register,
@@ -101,18 +104,36 @@ export default function UpdateBackgroundForm({ initialData }) {
   })
 
   const imageValue = watch('image')
+  const { _id } = useParams();
 
-  const onSubmit = (data) => {
-    console.log('Update Background Payload:', data)
+  const onSubmit = async (data) => {
+    try {
+      const formData = new FormData()
+      formData.append('entity', data.entity)
+      formData.append('title', data.title)
+      formData.append('status', data.status ? 'active' : 'inactive')
+      if (selectedFile) {
+        formData.append('file', selectedFile)
+      } else {
+        formData.append('image', data.image)
+      }
+
+      await updateAdminBackgroundAPI({ _id: _id, backgroundData: formData })
+    } catch (error) {
+      console.log(error);
+
+    }
   }
 
   const handleFileChange = (event) => {
     const file = event.target.files?.[0]
     if (!file) return
 
+    setSelectedFile(file)
+    setFileName(file.name)
+
     const previewUrl = URL.createObjectURL(file)
     setValue('image', previewUrl, { shouldValidate: true })
-    setFileName(file.name)
   }
 
   const handleReset = () => {
@@ -127,7 +148,7 @@ export default function UpdateBackgroundForm({ initialData }) {
 
   return (
     <Paper
-      component='form'
+      component="form"
       onSubmit={handleSubmit(onSubmit)}
       elevation={0}
       sx={{
@@ -145,60 +166,68 @@ export default function UpdateBackgroundForm({ initialData }) {
         }}
       >
         <Box>
-          <Typography sx={{ mb: 1, fontSize: '14px', fontWeight: 600, color: '#111827' }}>
+          <Typography
+            sx={{ mb: 1, fontSize: '14px', fontWeight: 600, color: '#111827' }}
+          >
             Entity
           </Typography>
 
           <TextField
             fullWidth
-            label='Enter Entity...'
-            type='text'
-            variant='outlined'
+            label="Enter Entity..."
+            type="text"
+            variant="outlined"
             error={!!errors.entity}
             {...register('entity', {
               required: 'Entity is required'
             })}
             sx={inputSx}
           />
-          <FieldErrorAlert errors={errors} fieldName='entity' />
+          <FieldErrorAlert errors={errors} fieldName="entity" />
         </Box>
 
         <Box>
-          <Typography sx={{ mb: 1, fontSize: '14px', fontWeight: 600, color: '#111827' }}>
+          <Typography
+            sx={{ mb: 1, fontSize: '14px', fontWeight: 600, color: '#111827' }}
+          >
             Title
           </Typography>
 
           <TextField
             fullWidth
-            label='Enter Title...'
-            type='text'
-            variant='outlined'
+            label="Enter Title..."
+            type="text"
+            variant="outlined"
             error={!!errors.title}
             {...register('title', {
               required: 'Title is required'
             })}
             sx={inputSx}
           />
-          <FieldErrorAlert errors={errors} fieldName='title' />
+          <FieldErrorAlert errors={errors} fieldName="title" />
         </Box>
 
         <Box>
-          <Typography sx={{ mb: 1, fontSize: '14px', fontWeight: 600, color: '#111827' }}>
+          <Typography
+            sx={{ mb: 1, fontSize: '14px', fontWeight: 600, color: '#111827' }}
+          >
             Status
           </Typography>
 
           <Controller
-            name='status'
+            name="status"
             control={control}
             render={({ field }) => (
               <FormControl fullWidth>
                 <Select
                   value={field.value ? 'active' : 'inactive'}
-                  onChange={(event) => field.onChange(event.target.value === 'active')}
+                  onChange={(event) =>
+                    field.onChange(event.target.value === 'active')
+                  }
                   sx={selectSx}
                 >
-                  <MenuItem value='active'>Active</MenuItem>
-                  <MenuItem value='inactive'>Inactive</MenuItem>
+                  <MenuItem value="active">Active</MenuItem>
+                  <MenuItem value="inactive">Inactive</MenuItem>
                 </Select>
               </FormControl>
             )}
@@ -207,22 +236,24 @@ export default function UpdateBackgroundForm({ initialData }) {
       </Box>
 
       <Box sx={{ mt: 3 }}>
-        <Typography sx={{ mb: 1, fontSize: '14px', fontWeight: 600, color: '#111827' }}>
+        <Typography
+          sx={{ mb: 1, fontSize: '14px', fontWeight: 600, color: '#111827' }}
+        >
           Image
         </Typography>
 
-        <Stack direction='row' spacing={2} alignItems='center'>
+        <Stack direction="row" spacing={2} alignItems="center">
           <Box
-            component='img'
+            component="img"
             src={imageValue || 'https://via.placeholder.com/96x56?text=Image'}
-            alt='Background preview'
+            alt="Background preview"
             sx={previewSx}
           />
 
-          <Stack direction='column' spacing={1}>
+          <Stack direction="column" spacing={1}>
             <Button
-              component='label'
-              variant='contained'
+              component="label"
+              variant="contained"
               startIcon={<CloudUploadIcon />}
               sx={{
                 height: 40,
@@ -241,7 +272,12 @@ export default function UpdateBackgroundForm({ initialData }) {
               }}
             >
               Upload Image
-              <VisuallyHiddenInput type='file' accept='image/*' onChange={handleFileChange} />
+              <input
+                hidden
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+              />
             </Button>
 
             {fileName ? (
@@ -253,10 +289,10 @@ export default function UpdateBackgroundForm({ initialData }) {
         </Stack>
       </Box>
 
-      <Stack direction='row' spacing={1.5} sx={{ mt: 3 }}>
+      <Stack direction="row" spacing={1.5} sx={{ mt: 3 }}>
         <Button
-          type='submit'
-          variant='contained'
+          type="submit"
+          variant="contained"
           sx={{
             minWidth: 140,
             height: 40,
@@ -278,8 +314,8 @@ export default function UpdateBackgroundForm({ initialData }) {
         </Button>
 
         <Button
-          type='button'
-          variant='contained'
+          type="button"
+          variant="contained"
           onClick={handleReset}
           sx={{
             minWidth: 100,

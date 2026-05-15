@@ -6,28 +6,28 @@ import Pagination from '@mui/material/Pagination'
 import PaginationItem from '@mui/material/PaginationItem'
 import Box from '@mui/material/Box'
 import CreateBoardModal from './CreateBoardModal'
-import AIGenerateBoardModal from './AIGenerateBoardModal'
 import ViewKanbanOutlinedIcon from '@mui/icons-material/ViewKanbanOutlined'
 import Divider from '@mui/material/Divider'
 import ArchivedBoardList from './ArchivedBoardModal'
 import { Link } from 'react-router-dom'
-import { useState } from 'react'
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined'
 import { backgroundBoardList } from '~/constant/backgroundBoard'
 import { DEFAULT_PAGE, DEFAULT_ITEMS_PER_PAGE } from '~/utils/constants'
+import { useState } from 'react'
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined'
+import AIGenerateBoardModal from './AIGenerateBoardModal'
 
 function BoardList({ ui, data, handler }) {
   const { page } = ui
   const { boards, count } = data
   const { handleOpenCreateBoard } = handler
   const [isOpenAIModal, setIsOpenAIModal] = useState(false)
-  
+
   const truncateText = (text, maxLength) => {
     if (!text) return ''
     if (text.length <= maxLength) return text
     return text.slice(0, maxLength) + '...'
   }
-  
+
   return (
     <>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 3 }}>
@@ -158,6 +158,7 @@ function BoardList({ ui, data, handler }) {
             </CardContent>
           </Card>
         </Grid>
+
         <Grid xs={12} sm={6} md={3}>
           <Card
             onClick={() => setIsOpenAIModal(true)}
@@ -231,6 +232,7 @@ function BoardList({ ui, data, handler }) {
         </Grid>
       </Grid>
       <CreateBoardModal ui={ui.createModal} handler={handler.createModal} />
+
       <AIGenerateBoardModal
         isOpen={isOpenAIModal}
         handleClose={() => setIsOpenAIModal(false)}

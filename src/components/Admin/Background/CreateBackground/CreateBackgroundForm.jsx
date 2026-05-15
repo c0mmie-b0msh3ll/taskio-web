@@ -17,7 +17,7 @@ import FieldErrorAlert from '~/components/Form/FieldErrorAlert'
 import { createAdminBackgroundAPI } from '~/apis/adminBackground.api'
 
 const defaultValues = {
-  entity: '',
+  entity: 'board',
   title: '',
   image: '',
   status: true
@@ -105,10 +105,16 @@ export default function CreateBackgroundForm() {
         formData.append('file', selectedFile)
       }
       await createAdminBackgroundAPI({ backgroundData: formData })
+
+      reset(defaultValues)
+      setSelectedFile(null)
+      setFileName('')
     } catch (error) {
       console.log(error);
     }
   }
+
+
 
   const handleFileChange = (event) => {
     const file = event.target.files?.[0]
@@ -160,12 +166,11 @@ export default function CreateBackgroundForm() {
               <FormControl fullWidth error={!!errors.entity}>
                 <Select
                   displayEmpty
-                  value={field.value || ''}
+                  value={field.value}
                   onChange={field.onChange}
                   sx={selectSx}
                 >
                   <MenuItem value='board'>Board</MenuItem>
-                  <MenuItem value='template'>Template</MenuItem>
                 </Select>
               </FormControl>
             )}

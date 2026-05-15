@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
+  deleteAdminBackgroundAPI,
   fetchAdminBackgroundAPI,
   updateBlockBackgroundAPI
 } from '~/apis/adminBackground.api'
@@ -116,19 +117,29 @@ export const useAdminBackground = () => {
     setSelectedBackground(null)
   }, [])
 
-  const handleConfirmDelete = useCallback(() => {
-    if (!selectedBackground) return
+  const handleConfirmDelete = useCallback(async () => {
+    try {
+      if (!selectedBackground) return
 
-    setBackgrounds((prev) =>
-      prev.filter((item) => item.id !== selectedBackground.id)
-    )
-    setDeleteModalOpen(false)
-    setSelectedBackground(null)
+      await deleteAdminBackgroundAPI({ _id: selectedBackground._id })
+
+      setBackgrounds((prev) =>
+        prev.filter((item) => item._id !== selectedBackground._id)
+      )
+
+      setTotalCount((prev) => Math.max(prev - 1, 0))
+      setDeleteModalOpen(false)
+      setSelectedBackground(null)
+    } catch (error) {
+      setDeleteModalOpen(false)
+      setSelectedBackground(null)
+      console.log(error)
+    }
   }, [selectedBackground])
 
   const handleEditBackground = useCallback(
     (background) => {
-      navigate(`/admin/background/update/${background.id}`, {
+      navigate(`/admin/background/update/${background._id}`, {
         state: { backgroundData: background }
       })
     },

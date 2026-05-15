@@ -23,12 +23,10 @@ import Groups2OutlinedIcon from '@mui/icons-material/Groups2Outlined'
 import { FIELD_REQUIRED_MESSAGE } from '~/utils/validators'
 import FieldErrorAlert from '~/components/Form/FieldErrorAlert'
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz'
-import {
-  backgroundBoardList,
-  imagesBackground
-} from '~/constant/backgroundBoard'
+import { backgroundBoardList } from '~/constant/backgroundBoard'
 import PopoverBoardColor from './PopoverBoardColor'
 import CheckIcon from '@mui/icons-material/Check'
+import { fetchBackgroundAPI } from '~/apis/board.api'
 
 const type = {
   PUBLIC: 'public',
@@ -81,6 +79,13 @@ const visibilityOptions = [
 ]
 
 function CreateBoardModal({ ui, handler }) {
+  const [background, setBackground] = useState([])
+  const [anchorEl, setAnchorEl] = useState(null)
+  const [selectedBackground, setSelectedBackground] = useState(null)
+
+  const { handleClose, handleCreateBoard, isSubmitting } = handler
+  const { isOpen } = ui
+
   const {
     control,
     register,
@@ -95,25 +100,51 @@ function CreateBoardModal({ ui, handler }) {
       visibility: type.PRIVATE,
       cover: {
         type: 'image',
-        value: imagesBackground[0].src
+        value: ''
       }
     }
   })
 
-  const { handleClose, handleCreateBoard, isSubmitting } = handler
-  const { isOpen } = ui
-
   useEffect(() => {
-    reset({
-      title: '',
-      description: '',
-      visibility: type.PRIVATE,
-      cover: {
-        type: 'image',
-        value: imagesBackground[0].src
+    if (!isOpen) return
+
+    const onGetData = async () => {
+      try {
+        const backgrounds = await fetchBackgroundAPI()
+
+        setBackground(backgrounds)
+
+        const firstBackground = backgrounds?.[0] || null
+
+        reset({
+          title: '',
+          description: '',
+          visibility: type.PRIVATE,
+          cover: {
+            type: 'image',
+            value: firstBackground?.image || ''
+          }
+        })
+
+        setSelectedBackground(firstBackground)
+      } catch (error) {
+        console.log(error)
+        setBackground([])
+        setSelectedBackground(null)
+
+        reset({
+          title: '',
+          description: '',
+          visibility: type.PRIVATE,
+          cover: {
+            type: 'image',
+            value: ''
+          }
+        })
       }
-    })
-    setSelectedBackground(imagesBackground[0])
+    }
+
+    onGetData()
   }, [isOpen, reset])
 
   const modalConfig = {
@@ -127,11 +158,6 @@ function CreateBoardModal({ ui, handler }) {
     }
   }
 
-  const [anchorEl, setAnchorEl] = useState(null)
-  const [selectedBackground, setSelectedBackground] = useState(
-    imagesBackground[0]
-  )
-
   const handleOpenBackgroundPopover = (event) => {
     setAnchorEl(event.currentTarget)
   }
@@ -144,16 +170,32 @@ function CreateBoardModal({ ui, handler }) {
 
   const handleSelectBackground = (item, coverType) => {
     setSelectedBackground(item)
-    coverType === 'image'
-      ? setValue('cover', {
-          type: coverType,
-          value: item.src
-        })
-      : setValue('cover', {
-          type: coverType,
+
+    if (coverType === 'image') {
+      setValue(
+        'cover',
+        {
+          type: 'image',
+          value: item.image
+        },
+        { shouldDirty: true, shouldValidate: true }
+      )
+    } else {
+      setValue(
+        'cover',
+        {
+          type: 'color',
           value: item.key
-        })
+        },
+        { shouldDirty: true, shouldValidate: true }
+      )
+    }
+
     handleCloseBackgroundPopover()
+  }
+
+  const onSubmit = (data) => {
+    handleCreateBoard(data)
   }
 
   return (
@@ -174,7 +216,6 @@ function CreateBoardModal({ ui, handler }) {
             outline: 'none'
           }}
         >
-          {/* Header */}
           <Box
             sx={{
               px: 3,
@@ -201,9 +242,7 @@ function CreateBoardModal({ ui, handler }) {
 
           <Divider />
 
-          {/* Body */}
           <Box sx={{ p: 3 }}>
-            {/* Banner */}
             <Box
               sx={{
                 width: '100%',
@@ -219,12 +258,13 @@ function CreateBoardModal({ ui, handler }) {
               <Box
                 component="img"
                 src={
-                  selectedBackground?.src ||
+                  selectedBackground?.image ||
                   'https://images.unsplash.com/photo-1742156345582-b857d994c84e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1200'
                 }
-                alt={selectedBackground?.key || 'board-background'}
+                alt={selectedBackground?.title || 'board-background'}
                 sx={{
                   width: '100%',
+                  height: '100%',
                   objectFit: 'cover',
                   display: 'block'
                 }}
@@ -258,6 +298,7 @@ function CreateBoardModal({ ui, handler }) {
                 />
               </Box>
             </Box>
+
             <Box>
               <Typography mb={2} sx={{ fontWeight: 600 }}>
                 Background
@@ -270,12 +311,12 @@ function CreateBoardModal({ ui, handler }) {
                   flexWrap: 'nowrap'
                 }}
               >
-                {imagesBackground.slice(0, 6).map((item) => {
-                  const isSelected = selectedBackground?.key === item.key
+                {background.slice(0, 6).map((item) => {
+                  const isSelected = selectedBackground?._id === item._id
 
                   return (
                     <Box
-                      key={item.key}
+                      key={item._id}
                       sx={{
                         position: 'relative',
                         width: 90,
@@ -287,8 +328,8 @@ function CreateBoardModal({ ui, handler }) {
                     >
                       <Box
                         component="img"
-                        src={item.src}
-                        alt={item.key}
+                        src={item.image}
+                        alt={item.title}
                         sx={{
                           width: '100%',
                           height: '100%',
@@ -327,6 +368,7 @@ function CreateBoardModal({ ui, handler }) {
                 })}
               </Box>
             </Box>
+
             <Box mt={1}>
               <Box
                 sx={{
@@ -337,7 +379,9 @@ function CreateBoardModal({ ui, handler }) {
                 }}
               >
                 {backgroundBoardList.slice(0, 5).map((item) => {
-                  const isSelected = selectedBackground?.key === item.key
+                  const isSelected =
+                    selectedBackground?.key === item.key ||
+                    selectedBackground?.image === item.src
 
                   return (
                     <Box
@@ -419,10 +463,11 @@ function CreateBoardModal({ ui, handler }) {
                 anchorEl={anchorEl}
                 selectedBackground={selectedBackground}
                 openBackgroundPopover={openBackgroundPopover}
+                imagesBackground={background}
               />
             </Box>
 
-            <form onSubmit={handleSubmit(handleCreateBoard)}>
+            <form onSubmit={handleSubmit(onSubmit)}>
               <Box
                 sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}
                 mt={4}
@@ -536,7 +581,7 @@ function CreateBoardModal({ ui, handler }) {
                                       alignItems: 'center',
                                       justifyContent: 'center',
                                       bgcolor: selected
-                                        ? item.bgColor
+                                        ? 'action.selected'
                                         : 'action.hover',
                                       color: selected
                                         ? item.color

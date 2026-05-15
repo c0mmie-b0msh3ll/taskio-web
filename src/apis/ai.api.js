@@ -3,6 +3,7 @@ import authorizeAxiosInstance from '~/utils/authorizeAxios'
 import { API_ROOT } from '~/utils/constants'
 
 const AI_API_URL = import.meta.env.VITE_AI_API_URL
+const AI_API_KEY = import.meta.env.VITE_AI_API_KEY
 
 // Separate axios for API Gateway (no cookie, uses Bearer token)
 const aiAxios = axios.create({
@@ -36,7 +37,10 @@ async function callAi(method, path, body) {
       method,
       url: path,
       data: body,
-      headers: { Authorization: `Bearer ${token}` }
+      headers: {
+        Authorization: `Bearer ${token}`,
+        ...(AI_API_KEY ? { 'x-api-key': AI_API_KEY } : {})
+      }
     })
     return resp.data
   } catch (err) {
@@ -49,7 +53,10 @@ async function callAi(method, path, body) {
         method,
         url: path,
         data: body,
-        headers: { Authorization: `Bearer ${token}` }
+        headers: {
+          Authorization: `Bearer ${token}`,
+          ...(AI_API_KEY ? { 'x-api-key': AI_API_KEY } : {})
+        }
       })
       return resp.data
     }
@@ -58,7 +65,7 @@ async function callAi(method, path, body) {
 }
 
 export const askDocsBotApi = (question, sessionId) =>
-  callAi('POST', '/ai/docs/chat', { question, sessionId })
+  callAi('POST', '/ai/docs/ask', { question, sessionId })
 
 export const summarizeWorkspaceApi = (workspaceId) =>
   callAi('POST', `/ai/workspaces/${workspaceId}/summary`)

@@ -1,8 +1,5 @@
 import { Box, Popover, Typography } from '@mui/material'
-import {
-  backgroundBoardList,
-  imagesBackground
-} from '~/constant/backgroundBoard'
+import { backgroundBoardList } from '~/constant/backgroundBoard'
 import CheckIcon from '@mui/icons-material/Check'
 
 export function PopoverBoardColor({
@@ -10,7 +7,8 @@ export function PopoverBoardColor({
   handleSelectBackground,
   anchorEl,
   selectedBackground,
-  openBackgroundPopover
+  openBackgroundPopover,
+  imagesBackground
 }) {
   return (
     <Popover
@@ -46,12 +44,12 @@ export function PopoverBoardColor({
           gap: 1
         }}
       >
-        {imagesBackground.map((item) => {
-          const isSelected = selectedBackground?.key === item.key
+        {imagesBackground?.map((item) => {
+          const isSelected = selectedBackground?._id === item._id
 
           return (
             <Box
-              key={item.key}
+              key={item._id}
               sx={{
                 position: 'relative',
                 width: 110,
@@ -63,8 +61,8 @@ export function PopoverBoardColor({
             >
               <Box
                 component="img"
-                src={item.src}
-                alt={item.key}
+                src={item.image}
+                alt={item._id}
                 sx={{
                   width: '100%',
                   height: '100%',

@@ -1,4 +1,3 @@
-import { useRef, useEffect } from 'react'
 import AttachmentOutlinedIcon from '@mui/icons-material/AttachmentOutlined'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -7,6 +6,7 @@ import CardChecklistPopover from './CardChecklistPopover'
 import CardMemberPopover from './CardMemberPopover'
 import CardLabelPopover from './CardLabelPopover'
 import CardAIAssistPopover from './CardAIAssistPopover'
+import { useEffect, useRef } from 'react'
 
 const cardDetailActionButtonSx = {
   textTransform: 'none',
@@ -88,8 +88,12 @@ function CardDetailActionButton({ data, handler, activeCard }) {
       </Button>
 
       <CardAIAssistPopover
-        handleGenerate={(userPrompt) => handleGenerateAIAssist(activeCardRef.current, userPrompt)}
-        handleApply={(payload) => handleApplyAIAssist(payload, activeCardRef.current)}
+        handleGenerate={(userPrompt) =>
+          handleGenerateAIAssist(activeCardRef.current, userPrompt)
+        }
+        handleApply={(payload) =>
+          handleApplyAIAssist(payload, activeCardRef.current)
+        }
       />
     </Box>
   )

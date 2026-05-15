@@ -2,17 +2,15 @@ import { useForm } from 'react-hook-form'
 import { useParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { updateCurrentActiveBoard } from '~/redux/activeBoard/activeBoardSlice'
-import { fetchUpdateBoardInfoAPI } from '~/apis/board.api'
-import { useEffect, useState } from 'react'
-import {
-  backgroundBoardList,
-  imagesBackground
-} from '~/constant/backgroundBoard'
+import { fetchBackgroundAPI, fetchUpdateBoardInfoAPI } from '~/apis/board.api'
+import { useEffect, useState, useCallback } from 'react'
+import { backgroundBoardList } from '~/constant/backgroundBoard'
 
 export function useBoardInfo() {
   const dispatch = useDispatch()
   const board = useSelector((state) => state.activeBoard.board)
   const [selectedBackground, setSelectedBackground] = useState(null)
+  const [backgrounds, setBackgrounds] = useState([])
 
   const type = {
     PUBLIC: 'public',
@@ -50,66 +48,111 @@ export function useBoardInfo() {
       description: '',
       visibility: type.PRIVATE,
       cover: {
-        type: board?.cover?.type,
-        value: board?.cover?.value
+        type: board?.cover?.type || '',
+        value: board?.cover?.value || ''
       }
     }
   })
 
-  useEffect(() => {
-    if (board) {
-      reset({
-        title: board.title || '',
-        description: board.description || '',
-        visibility: board.visibility || type.PRIVATE,
-        cover: {
-          type: board?.cover?.type || '',
-          value: board?.cover?.value || ''
-        }
-      })
+  const getBackground = useCallback(async () => {
+    try {
+      const response = await fetchBackgroundAPI()
 
-      if (board?.cover?.type === 'image') {
-        const matchedImage = imagesBackground.find(
-          (item) => item.src === board.cover.value
-        )
+      const data = Array.isArray(response)
+        ? response
+        : response?.backgrounds || []
 
-        setSelectedBackground(
-          matchedImage || {
-            key: board.cover.value,
-            src: board.cover.value
-          }
-        )
-      } else if (board?.cover?.type === 'color') {
-        const matchedColor = backgroundBoardList.find(
-          (item) => item.key === board.cover.value
-        )
+      const activeBackgrounds = data.filter(
+        (item) => item.status === 'active' && !item.isDelete
+      )
 
-        setSelectedBackground(matchedColor || null)
-      } else {
-        setSelectedBackground(null)
-      }
+      setBackgrounds(activeBackgrounds)
+      return activeBackgrounds
+    } catch (error) {
+      console.log(error)
+      setBackgrounds([])
+      return []
     }
-  }, [board, reset])
+  }, [])
+
+  useEffect(() => {
+    getBackground()
+  }, [getBackground])
+
+  useEffect(() => {
+    if (!board) return
+
+    reset({
+      title: board.title || '',
+      description: board.description || '',
+      visibility: board.visibility || type.PRIVATE,
+      cover: {
+        type: board?.cover?.type || '',
+        value: board?.cover?.value || ''
+      }
+    })
+
+    if (board?.cover?.type === 'image') {
+      const matchedImage = backgrounds.find(
+        (item) => item.image === board.cover.value
+      )
+
+      setSelectedBackground(
+        matchedImage || {
+          _id: board.cover.value,
+          image: board.cover.value,
+          title: 'Current background'
+        }
+      )
+    } else if (board?.cover?.type === 'color') {
+      const matchedColor = backgroundBoardList.find(
+        (item) => item.key === board.cover.value
+      )
+
+      setSelectedBackground(matchedColor || null)
+    } else {
+      setSelectedBackground(null)
+    }
+  }, [board, backgrounds, reset])
 
   const onSubmit = async (payload) => {
     const res = await fetchUpdateBoardInfoAPI({ _id: boardId, data: payload })
 
     dispatch(
-      // Phải có distpatch thì mới có thể update được trong Redux
       updateCurrentActiveBoard({
         ...board,
         ...res.metadata
-      }) // JS tự động merge lại, phía sau sẽ update cho phía trước
+      })
     )
+
     reset({
       title: res.metadata.title || board?.title || '',
       description: res.metadata.description || board?.description || '',
       visibility: res.metadata.visibility || board?.visibility || type.PUBLIC,
       cover: {
-        type: res.metadata.cover.type || board?.cover?.type || '',
-        value: res.metadata.cover.value || board?.cover?.value || ''
+        type: res.metadata.cover?.type || board?.cover?.type || '',
+        value: res.metadata.cover?.value || board?.cover?.value || ''
       }
     })
+
+    if (res.metadata?.cover?.type === 'image') {
+      const matchedImage = backgrounds.find(
+        (item) => item.image === res.metadata.cover.value
+      )
+
+      setSelectedBackground(
+        matchedImage || {
+          _id: res.metadata.cover.value,
+          image: res.metadata.cover.value,
+          title: 'Updated background'
+        }
+      )
+    } else if (res.metadata?.cover?.type === 'color') {
+      const matchedColor = backgroundBoardList.find(
+        (item) => item.key === res.metadata.cover.value
+      )
+      setSelectedBackground(matchedColor || null)
+    }
 
     setAlert({
       open: true,
@@ -131,6 +174,8 @@ export function useBoardInfo() {
     descriptionType,
     setValue,
     setSelectedBackground,
-    selectedBackground
+    selectedBackground,
+    backgrounds,
+    getBackground
   }
 }

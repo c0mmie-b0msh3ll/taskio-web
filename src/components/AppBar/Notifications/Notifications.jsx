@@ -127,10 +127,12 @@ function Notifications() {
         )}
 
         {notifications?.map((notification, index) => {
-          const inviter = notification.inviter?.[0]
+          const inviter = notification.inviter
           const workspace = notification.entityInfo
           const entity = notification.entity
-          const title = workspace?.title || `Untitled ${entity == 'board' ? "board" : "workspace"}`
+          const title =
+            workspace?.title ||
+            `Untitled ${entity == 'board' ? 'board' : 'workspace'}`
           const status = notification.status
           const message = notification.message
 
@@ -219,7 +221,7 @@ function Notifications() {
                         }}
                       >
                         <Chip
-                          label= {entity !='board' ? "Workspace" : "Board"} 
+                          label={entity != 'board' ? 'Workspace' : 'Board'}
                           size="small"
                           color="primary"
                           variant="outlined"

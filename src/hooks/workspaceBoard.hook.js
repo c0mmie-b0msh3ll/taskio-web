@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { createNewBoardsAPI, aiGenerateBoardAPI } from '~/apis'
+import { aiGenerateBoardAPI, createNewBoardsAPI } from '~/apis'
 import { fetchBoardByWorkspaceIdAPI } from '~/apis/board.api'
 
 export const useWorkspaceBoards = () => {

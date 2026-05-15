@@ -128,9 +128,14 @@ function CardAIAssistPopover({ handleGenerate, handleApply }) {
                 sx={{ fontSize: 40, color: '#7c3aed', opacity: 0.7 }}
               />
               <Typography
-                sx={{ fontSize: 14, color: 'text.secondary', textAlign: 'center' }}
+                sx={{
+                  fontSize: 14,
+                  color: 'text.secondary',
+                  textAlign: 'center'
+                }}
               >
-                Generate a description and subtasks from the card title using AI.
+                Generate a description and subtasks from the card title using
+                AI.
               </Typography>
             </Stack>
 
@@ -139,7 +144,12 @@ function CardAIAssistPopover({ handleGenerate, handleApply }) {
                 variant="text"
                 size="small"
                 onClick={() => setShowPromptInput(true)}
-                sx={{ textTransform: 'none', fontSize: 13, color: '#7c3aed', alignSelf: 'center' }}
+                sx={{
+                  textTransform: 'none',
+                  fontSize: 13,
+                  color: '#7c3aed',
+                  alignSelf: 'center'
+                }}
               >
                 + Add extra context
               </Button>
@@ -182,14 +192,29 @@ function CardAIAssistPopover({ handleGenerate, handleApply }) {
         {suggestions && !isGenerating && (
           <Stack spacing={2}>
             <Box>
-              <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.5 }}>
+              <Stack
+                direction="row"
+                alignItems="center"
+                spacing={1}
+                sx={{ mb: 0.5 }}
+              >
                 <Checkbox
                   size="small"
                   checked={useDescription}
                   onChange={() => setUseDescription(!useDescription)}
-                  sx={{ p: 0, color: '#7c3aed', '&.Mui-checked': { color: '#7c3aed' } }}
+                  sx={{
+                    p: 0,
+                    color: '#7c3aed',
+                    '&.Mui-checked': { color: '#7c3aed' }
+                  }}
                 />
-                <Typography sx={{ fontSize: 13, fontWeight: 600, color: 'text.secondary' }}>
+                <Typography
+                  sx={{
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: 'text.secondary'
+                  }}
+                >
                   Description
                 </Typography>
               </Stack>
@@ -211,8 +236,16 @@ function CardAIAssistPopover({ handleGenerate, handleApply }) {
             </Box>
 
             <Box>
-              <Typography sx={{ fontSize: 13, fontWeight: 600, color: 'text.secondary', mb: 0.5 }}>
-                Subtasks ({selectedSubtasks.length}/{suggestions.subtasks.length})
+              <Typography
+                sx={{
+                  fontSize: 13,
+                  fontWeight: 600,
+                  color: 'text.secondary',
+                  mb: 0.5
+                }}
+              >
+                Subtasks ({selectedSubtasks.length}/
+                {suggestions.subtasks.length})
               </Typography>
               <Stack spacing={0.5}>
                 {suggestions.subtasks.map((task, index) => (
@@ -237,7 +270,11 @@ function CardAIAssistPopover({ handleGenerate, handleApply }) {
                     <Checkbox
                       size="small"
                       checked={selectedSubtasks.includes(index)}
-                      sx={{ p: 0, color: '#7c3aed', '&.Mui-checked': { color: '#7c3aed' } }}
+                      sx={{
+                        p: 0,
+                        color: '#7c3aed',
+                        '&.Mui-checked': { color: '#7c3aed' }
+                      }}
                     />
                     <Typography
                       sx={{

@@ -11,7 +11,12 @@ import CloseIcon from '@mui/icons-material/Close'
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined'
 import { useNavigate } from 'react-router-dom'
 
-function AIGenerateBoardModal({ isOpen, handleClose, handleGenerate, isSubmitting }) {
+function AIGenerateBoardModal({
+  isOpen,
+  handleClose,
+  handleGenerate,
+  isSubmitting
+}) {
   const [prompt, setPrompt] = useState('')
   const navigate = useNavigate()
 
@@ -53,7 +58,14 @@ function AIGenerateBoardModal({ isOpen, handleClose, handleGenerate, isSubmittin
           outline: 'none'
         }}
       >
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            mb: 2
+          }}
+        >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <AutoAwesomeOutlinedIcon sx={{ color: '#7c3aed' }} />
             <Typography variant="h6" sx={{ fontWeight: 600 }}>
@@ -66,7 +78,8 @@ function AIGenerateBoardModal({ isOpen, handleClose, handleGenerate, isSubmittin
         </Box>
 
         <Typography sx={{ fontSize: 14, color: 'text.secondary', mb: 2 }}>
-          Describe your project and AI will create a complete board with columns and cards.
+          Describe your project and AI will create a complete board with columns
+          and cards.
         </Typography>
 
         <TextField

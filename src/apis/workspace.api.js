@@ -78,3 +78,19 @@ export const removeWorkspaceMemberAPI = async ({ workspaceId, memberId }) => {
   )
   return response.data.metadata
 }
+
+export const createWorkspaceExportAPI = async ({ workspaceId }) => {
+  const response = await authorizeAxiosInstance.post(
+    `${API_ROOT}/v1/workspaces/${workspaceId}/exports`
+  )
+  return response.data.metadata
+}
+
+export const downloadWorkspaceExportAPI = async ({ downloadPath }) => {
+  const response = await authorizeAxiosInstance.get(
+    `${API_ROOT}${downloadPath}`,
+    { responseType: 'blob' }
+  )
+
+  return response.data
+}

@@ -3,22 +3,57 @@ import {
   Paper,
   Stack,
   Typography,
-  Divider,
   IconButton,
   Avatar,
-  Button
+  Button,
+  CircularProgress
 } from '@mui/material'
-import WorkspacesOutlinedIcon from '@mui/icons-material/WorkspacesOutlined'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
+import DownloadOutlinedIcon from '@mui/icons-material/DownloadOutlined'
+import { useState } from 'react'
 import { useDispatch } from 'react-redux'
+import { toast } from 'react-toastify'
 import { openSummary } from '~/redux/ai/aiSlice'
 import WorkspaceSummaryModal from '~/components/AI/WorkspaceSummaryModal'
+import {
+  createWorkspaceExportAPI,
+  downloadWorkspaceExportAPI
+} from '~/apis/workspace.api'
+
 function WorkspaceHeader({ workspace, handleOpenUpdateModal }) {
   const title = workspace?.title || 'Untitled Workspace'
   const description = workspace?.description || 'No description'
   const dispatch = useDispatch()
   const workspaceId = workspace?._id
+  const [isExporting, setIsExporting] = useState(false)
+
+  const handleExportWorkspace = async () => {
+    if (!workspaceId || isExporting) return
+
+    setIsExporting(true)
+
+    try {
+      const exportFile = await createWorkspaceExportAPI({ workspaceId })
+      const zipBlob = await downloadWorkspaceExportAPI({
+        downloadPath: exportFile.downloadPath
+      })
+      const objectUrl = URL.createObjectURL(zipBlob)
+      const downloadLink = document.createElement('a')
+
+      downloadLink.href = objectUrl
+      downloadLink.download =
+        exportFile.fileName || `workspace-${workspaceId}.zip`
+      document.body.appendChild(downloadLink)
+      downloadLink.click()
+      downloadLink.remove()
+      URL.revokeObjectURL(objectUrl)
+
+      toast.success('Workspace export downloaded.')
+    } finally {
+      setIsExporting(false)
+    }
+  }
 
   return (
     <>
@@ -87,15 +122,36 @@ function WorkspaceHeader({ workspace, handleOpenUpdateModal }) {
                 </Typography>
               </Box>
             </Box>
-            <Button
-              variant="outlined"
-              startIcon={<AutoAwesomeIcon />}
-              onClick={() => dispatch(openSummary())}
-              disabled={!workspaceId}
+
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              spacing={1}
               sx={{ alignSelf: { xs: 'stretch', sm: 'flex-start' } }}
             >
-              Tóm tắt AI
-            </Button>
+              <Button
+                variant="outlined"
+                startIcon={
+                  isExporting ? (
+                    <CircularProgress size={18} />
+                  ) : (
+                    <DownloadOutlinedIcon />
+                  )
+                }
+                onClick={handleExportWorkspace}
+                disabled={!workspaceId || isExporting}
+              >
+                Export workspace
+              </Button>
+
+              <Button
+                variant="outlined"
+                startIcon={<AutoAwesomeIcon />}
+                onClick={() => dispatch(openSummary())}
+                disabled={!workspaceId}
+              >
+                AI summary
+              </Button>
+            </Stack>
           </Stack>
         </Stack>
       </Paper>
